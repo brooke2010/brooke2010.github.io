@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d6efd" />
+  <title>掃描發票雲端對獎</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- QR 解碼函式庫：以左側 QR Code 直接取得發票號碼，準確率近 100% -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>📷 發票雲端對獎</h1>
+    <span id="prizeTerm" class="term-badge">中獎號碼期別：載入中…</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="row">
+        <button id="btnScan" class="btn btn-primary">開始掃描 QR Code</button>
+        <button id="btnStop" class="btn btn-ghost" hidden>停止</button>
+        <button id="btnManual" class="btn btn-ghost">手動輸入</button>
+      </div>
+      <div id="reader" hidden></div>
+      <p id="scanHint" class="hint">對準紙本發票<strong>左側</strong>的 QR Code，系統會自動讀出發票號碼。</p>
+    </section>
+
+    <section class="card">
+      <div class="row between">
+        <h2>我的發票 <span id="countBadge" class="count">0</span></h2>
+        <div class="row">
+          <button id="btnCheckAll" class="btn btn-success">一鍵對獎</button>
+          <button id="btnClear" class="btn btn-danger-ghost">清空</button>
+        </div>
+      </div>
+      <ul id="list" class="invoice-list"></ul>
+      <p id="emptyHint" class="hint">尚無發票，先掃描或手動新增一張吧。</p>
+    </section>
+
+    <section id="resultSection" class="card" hidden>
+      <h2>對獎結果</h2>
+      <div id="resultSummary" class="summary"></div>
+      <ul id="resultList" class="result-list"></ul>
+    </section>
+  </main>
+
+  <!-- 手動輸入對話框 -->
+  <dialog id="manualDialog">
+    <form method="dialog" id="manualForm">
+      <h3>手動新增發票</h3>
+      <label>發票號碼（2碼英文 + 8碼數字）
+        <input id="manualNum" type="text" maxlength="10" placeholder="AB12345678"
+               pattern="[A-Za-z]{2}[0-9]{8}" autocomplete="off" required />
+      </label>
+      <label>開立日期（選填）
+        <input id="manualDate" type="date" />
+      </label>
+      <div class="row end">
+        <button value="cancel" class="btn btn-ghost">取消</button>
+        <button id="manualSave" value="save" class="btn btn-primary">新增</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="app-footer">
+    <p>本工具僅供「對獎」參考，<strong>實際兌獎請持紙本正本</strong>至超商或金融機構。</p>
+    <p class="muted">中獎號碼資料：<span id="prizeSource">本地 prizes.json</span></p>
+  </footer>
+
+  <script src="prize.js"></script>
+  <script src="officialApi.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
